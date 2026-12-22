@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090b14">
+<meta name="description" content="NAYA VIDEO: prepara ideas para crear videos con IA.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>NAYA VIDEO</title>
+<style>
+:root{color-scheme:dark;--bg:#090b14;--panel:#121625;--line:#252d43;--muted:#a8b1c7;--accent:#8b6cff;--cyan:#4dd8e8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#25204b 0%,var(--bg) 48%);color:#f5f6ff;font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{max-width:680px;margin:auto;padding:26px 17px 44px}.brand{display:flex;align-items:center;gap:12px;margin-bottom:28px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--cyan));display:grid;place-items:center;font-weight:900;color:#080b14;font-size:20px}.brand h1{font-size:20px;letter-spacing:.08em;margin:0}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}
+h2{font-size:25px;margin:0 0 7px}.sub{color:var(--muted);margin:0 0 22px;line-height:1.5}.card{background:rgba(18,22,37,.94);border:1px solid var(--line);border-radius:20px;padding:17px;margin:14px 0}.label{display:block;font-weight:650;margin:0 0 10px}.modes{display:grid;grid-template-columns:1fr 1fr;gap:9px}.mode{border:1px solid var(--line);border-radius:13px;padding:12px;background:#0d1220;color:#e9eaff;text-align:left;font-weight:650}.mode.active{border-color:var(--accent);background:#211b3c;box-shadow:0 0 0 1px var(--accent) inset}.mode small{display:block;color:var(--muted);font-weight:400;margin-top:4px}
+textarea,select{width:100%;border:1px solid var(--line);border-radius:13px;background:#0b1020;color:white;padding:13px;font:inherit}textarea{min-height:116px;resize:vertical}select{margin-top:8px}
+.upload{display:block;border:1px dashed #59617d;border-radius:14px;padding:18px;text-align:center;color:var(--muted);background:#0c1120}.upload input{display:none}.upload strong{display:block;color:#fff;margin-bottom:4px}.preview{max-width:100%;max-height:220px;display:none;margin:12px auto 0;border-radius:12px}
+button.generate{width:100%;border:0;border-radius:15px;padding:15px;background:linear-gradient(100deg,var(--accent),#5c9cfb);color:white;font-size:16px;font-weight:800;margin-top:16px}button:active{transform:scale(.99)}.note{color:var(--muted);font-size:12px;line-height:1.5;text-align:center;margin-top:12px}.status{display:none;border:1px solid #6953a9;background:#1b1730;padding:13px;border-radius:12px;margin-top:14px;line-height:1.5}.footer{color:#78839e;text-align:center;font-size:11px;margin-top:28px}
+</style>
+</head>
+<body>
+<main>
+<header class="brand"><div class="logo">N</div><div><h1>NAYA VIDEO</h1><p>Tu espacio creativo con IA</p></div></header>
+<h2>Imagina. Escribe. Crea.</h2>
+<p class="sub">Prepara tu idea para convertirla en video. Esta versión funciona como prototipo; el motor de generación se conectará en una siguiente etapa.</p>
+<section class="card"><span class="label">Tipo de creación</span><div class="modes">
+<button class="mode active" id="textMode" type="button">✍️ Texto a video<small>Describe la escena</small></button>
+<button class="mode" id="imageMode" type="button">🖼️ Imagen a video<small>Anima una imagen</small></button>
+</div></section>
+<section class="card"><label class="label" for="prompt">Describe el video</label>
+<textarea id="prompt" maxlength="1200" placeholder="Ejemplo: Un pequeño robot explorando una ciudad futurista bajo la lluvia, cámara cinematográfica..."></textarea>
+<div id="uploadArea" hidden style="margin-top:14px"><label class="upload"><strong>＋ Seleccionar una imagen</strong><span>JPG, PNG o WEBP</span><input id="imageInput" type="file" accept="image/png,image/jpeg,image/webp"></label><img id="preview" class="preview" alt="Vista previa de la imagen"></div>
+</section>
+<section class="card"><label class="label" for="duration">Duración deseada</label><select id="duration"><option value="5">5 segundos</option><option value="8">8 segundos</option><option value="10">10 segundos</option></select>
+<label class="label" for="style" style="margin-top:16px">Estilo visual</label><select id="style"><option>Cinematográfico</option><option>Realista</option><option>Anime</option><option>Animación 3D</option><option>Fantasía</option><option>Documental</option></select>
+<button class="generate" id="generate" type="button">Preparar mi video ✨</button><div class="status" id="status" role="status"></div>
+<p class="note">El motor de generación todavía no está conectado. Esta versión no envía tus imágenes ni descripciones a ningún servidor.</p>
+</section>
+<p class="footer">NAYA VIDEO · Prototipo instalable · Hecho para crear</p>
+</main>
+<script>
+const textMode=document.getElementById('textMode'),imageMode=document.getElementById('imageMode'),uploadArea=document.getElementById('uploadArea'),imageInput=document.getElementById('imageInput'),preview=document.getElementById('preview'),statusBox=document.getElementById('status');let mode='text';
+function setMode(next){mode=next;textMode.classList.toggle('active',next==='text');imageMode.classList.toggle('active',next==='image');uploadArea.hidden=next!=='image';statusBox.style.display='none'}
+textMode.addEventListener('click',()=>setMode('text'));imageMode.addEventListener('click',()=>setMode('image'));
+imageInput.addEventListener('change',()=>{const file=imageInput.files[0];if(!file)return;preview.src=URL.createObjectURL(file);preview.style.display='block'});
+document.getElementById('generate').addEventListener('click',()=>{const prompt=document.getElementById('prompt').value.trim();if(!prompt){statusBox.textContent='Primero escribe una descripción para tu video.';statusBox.style.display='block';return}if(mode==='image'&&!imageInput.files.length){statusBox.textContent='Selecciona una imagen para usar el modo Imagen a video.';statusBox.style.display='block';return}statusBox.textContent='¡Tu proyecto está preparado! El motor de generación todavía debe conectarse. En la siguiente etapa añadiremos esa conexión.';statusBox.style.display='block'});
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+</script>
+</body></html>

@@ -1,0 +1,11 @@
+{
+  "name": "NAYA VIDEO",
+  "short_name": "NAYA VIDEO",
+  "description": "Tu espacio creativo con IA",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090b14",
+  "theme_color": "#090b14",
+  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
